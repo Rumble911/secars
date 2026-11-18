@@ -285,23 +285,23 @@ Check 'T21' 'Change request refused for an OPEN section' {
   if (-not $openOne) { return (Fail 'no OPEN section') }
   $en = @((Invoke-Api $reg1 'GET' "/api/registrar/offerings/$($openOne.offering_id)/enrollments").Json) | Select-Object -First 1
   if (-not $en) { return (Fail 'the OPEN section has no students') }
-  $r = Invoke-Api $reg1 'POST' '/api/registrar/change-requests' @{ enrollmentId = $en.enrollment_id; newGrade = 70; reason = 'Testing post-close rule' }
+  $r = Invoke-Api $reg1 'POST' '/api/registrar/grade-changes' @{ enrollmentId = $en.enrollment_id; newGrade = 70; reason = 'Testing post-close rule' }
   if ($r.Status -eq 400 -and "$($r.Json.error)" -match 'still open') { return (Pass 'HTTP 400, section still open') }
   return (Fail "HTTP $($r.Status) '$($r.Json.error)'")
 }
 
 Check 'T20' 'Reason shorter than 10 characters is refused' {
   if (-not $jana) { return (Fail 'Jana Rashid row not found in CSC122') }
-  $r = Invoke-Api $reg1 'POST' '/api/registrar/change-requests' @{ enrollmentId = $jana.enrollment_id; newGrade = 70; reason = 'short' }
+  $r = Invoke-Api $reg1 'POST' '/api/registrar/grade-changes' @{ enrollmentId = $jana.enrollment_id; newGrade = 70; reason = 'short' }
   if ($r.Status -eq 400 -and "$($r.Json.error)" -match 'at least 10') { return (Pass 'HTTP 400, reason message') }
   return (Fail "HTTP $($r.Status) '$($r.Json.error)'")
 }
 
 Check 'T22' 'Registrar1 files a valid change request (60.32 to 70)' {
   if (-not $jana) { return (Fail 'Jana Rashid row not found in CSC122') }
-  $r = Invoke-Api $reg1 'POST' '/api/registrar/change-requests' @{ enrollmentId = $jana.enrollment_id; newGrade = 70; reason = 'Final exam score re-check' }
+  $r = Invoke-Api $reg1 'POST' '/api/registrar/grade-changes' @{ enrollmentId = $jana.enrollment_id; newGrade = 70; reason = 'Final exam score re-check' }
   if ($r.Status -lt 200 -or $r.Status -ge 300) { return (Fail "HTTP $($r.Status) '$($r.Json.error)'") }
-  $pending = @((Invoke-Api $reg1 'GET' '/api/registrar/change-requests/pending').Json)
+  $pending = @((Invoke-Api $reg1 'GET' '/api/registrar/grade-changes/pending').Json)
   $item = $pending | Where-Object { $_.full_name -eq $jana.full_name -and [decimal]$_.new_grade -eq 70 } | Select-Object -First 1
   if (-not $item) { return (Fail 'request not in the pending list') }
   $script:reqId = $item.request_id
@@ -311,14 +311,14 @@ Check 'T22' 'Registrar1 files a valid change request (60.32 to 70)' {
 
 Check 'T23' 'Registrar cannot approve their own request' {
   if (-not $script:reqId) { return (Fail 'no request from T22') }
-  $r = Invoke-Api $reg1 'POST' "/api/registrar/change-requests/$($script:reqId)/decision" @{ approve = $true; note = 'self' }
+  $r = Invoke-Api $reg1 'POST' "/api/registrar/grade-changes/$($script:reqId)/approve" @{ approve = $true; note = 'self' }
   if ($r.Status -eq 403 -and $r.Json.error -eq 'Not allowed') { return (Pass 'HTTP 403 "Not allowed"') }
   return (Fail "HTTP $($r.Status) '$($r.Json.error)'")
 }
 
 Check 'T24' 'Registrar2 approves: grade becomes 70' {
   if (-not $script:reqId) { return (Fail 'no request from T22') }
-  $r = Invoke-Api $reg2 'POST' "/api/registrar/change-requests/$($script:reqId)/decision" @{ approve = $true; note = 'Verified' }
+  $r = Invoke-Api $reg2 'POST' "/api/registrar/grade-changes/$($script:reqId)/approve" @{ approve = $true; note = 'Verified' }
   if ($r.Status -lt 200 -or $r.Status -ge 300) { return (Fail "HTTP $($r.Status) '$($r.Json.error)'") }
   $now = @((Invoke-Api $reg1 'GET' "/api/registrar/offerings/$($csc.offering_id)/enrollments").Json) | Where-Object { $_.enrollment_id -eq $jana.enrollment_id }
   if ([decimal]$now.grade -eq [decimal]70) { return (Pass 'grade is 70; POST_CLOSE row checked in T26') }
@@ -327,7 +327,7 @@ Check 'T24' 'Registrar2 approves: grade becomes 70' {
 
 Check 'T25' 'A decided request cannot be decided again' {
   if (-not $script:reqId) { return (Fail 'no request from T22') }
-  $r = Invoke-Api $reg2 'POST' "/api/registrar/change-requests/$($script:reqId)/decision" @{ approve = $true; note = 'again' }
+  $r = Invoke-Api $reg2 'POST' "/api/registrar/grade-changes/$($script:reqId)/approve" @{ approve = $true; note = 'again' }
   if ($r.Status -eq 400 -and "$($r.Json.error)" -match 'already decided') { return (Pass 'HTTP 400, already decided') }
   return (Fail "HTTP $($r.Status) '$($r.Json.error)'")
 }
@@ -353,7 +353,7 @@ Check 'T15' 'Edit history row keeps old and new value' {
 
 Check 'T28' 'Auditor cannot file a change request (read only)' {
   if (-not $row) { return (Fail 'no row') }
-  $r = Invoke-Api $aud 'POST' '/api/registrar/change-requests' @{ enrollmentId = $row.enrollment_id; newGrade = 70; reason = 'Auditor attempt test' }
+  $r = Invoke-Api $aud 'POST' '/api/registrar/grade-changes' @{ enrollmentId = $row.enrollment_id; newGrade = 70; reason = 'Auditor attempt test' }
   if ($r.Status -eq 403) { return (Pass 'HTTP 403') }
   return (Fail "HTTP $($r.Status)")
 }
@@ -403,7 +403,7 @@ Check 'T04' 'Account locks after 5 failures' {
 }
 
 Check 'T27' 'Security events show failures, lock and denials' {
-  $ev = @((Invoke-Api $aud 'GET' '/api/auditor/security-events').Json)
+  $ev = @((Invoke-Api $aud 'GET' '/api/auditor/events').Json)
   $types = @($ev | ForEach-Object { $_.event_type } | Sort-Object -Unique)
   $need = @('LOGIN_FAILED', 'ACCOUNT_LOCKED', 'ACCESS_DENIED')
   $missing = @($need | Where-Object { $types -notcontains $_ })

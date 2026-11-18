@@ -70,6 +70,7 @@ JDK 21, Maven, Node.js LTS, Git, Oracle AI Database Free 26ai (preferably the of
 | 4 | `db/04_auth_package.sql` | ARS_OWNER | Login package `ARS_AUTH` |
 | 5 | `db/05_student_package.sql` | ARS_OWNER | Student package `ARS_STUDENT` |
 | 6 | `db/06_staff_packages.sql` | ARS_OWNER | Lecturer, registrar, auditor packages |
+| 7 | `db/07_registrar_admin.sql` | ARS_OWNER | Registrar record management `ARS_ADMIN` (FR05) |
 
 ```
 sqlplus ars_owner@localhost:1521/FREEPDB1

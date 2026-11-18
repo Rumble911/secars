@@ -26,7 +26,7 @@ public class AuditorController {
         return db.query("ARS_AUDITOR.GRADE_AUDIT", auth.getName());
     }
 
-    @GetMapping("/security-events")
+    @GetMapping("/events")
     public List<Map<String, Object>> securityEvents(Authentication auth) {
         return db.query("ARS_AUDITOR.SECURITY_EVENTS", auth.getName());
     }

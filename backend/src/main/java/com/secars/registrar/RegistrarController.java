@@ -48,7 +48,7 @@ public class RegistrarController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/change-requests")
+    @PostMapping("/grade-changes")
     public ResponseEntity<Void> requestChange(Authentication auth, @RequestBody ChangeRequestBody body) {
         if (body == null) {
             return ResponseEntity.badRequest().build();
@@ -58,19 +58,28 @@ public class RegistrarController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/change-requests/pending")
+    @GetMapping("/grade-changes/pending")
     public List<Map<String, Object>> pending(Authentication auth) {
         return db.query("ARS_REGISTRAR.PENDING_REQUESTS", auth.getName());
     }
 
-    @PostMapping("/change-requests/{requestId}/decision")
-    public ResponseEntity<Void> decide(Authentication auth, @PathVariable long requestId,
-                                       @RequestBody DecisionBody body) {
-        if (body == null) {
-            return ResponseEntity.badRequest().build();
-        }
+    @PostMapping("/grade-changes/{requestId}/approve")
+    public ResponseEntity<Void> approve(Authentication auth, @PathVariable long requestId,
+                                        @RequestBody(required = false) DecisionBody body) {
+        return decide(auth, requestId, true, body);
+    }
+
+    @PostMapping("/grade-changes/{requestId}/reject")
+    public ResponseEntity<Void> reject(Authentication auth, @PathVariable long requestId,
+                                       @RequestBody(required = false) DecisionBody body) {
+        return decide(auth, requestId, false, body);
+    }
+
+    private ResponseEntity<Void> decide(Authentication auth, long requestId, boolean approve,
+                                        DecisionBody body) {
+        String note = body == null ? null : body.note();
         db.exec("ARS_REGISTRAR.DECIDE_REQUEST", auth.getName(), requestId,
-                body.approve() ? 1 : 0, body.note());
+                approve ? 1 : 0, note);
         return ResponseEntity.noContent().build();
     }
 }

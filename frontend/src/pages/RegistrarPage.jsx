@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Shell from '../components/Shell.jsx';
 import { useAuth } from '../auth.jsx';
 import { api, fmtDate } from '../api.js';
+import RecordsAdmin from '../components/RecordsAdmin.jsx';
 
 // Registrar: publishes submitted sections, requests grade changes after closure,
 // and decides other registrars' requests (the server refuses your own).
@@ -253,6 +254,8 @@ export default function RegistrarPage() {
           </div>
         )}
       </section>
+
+      <RecordsAdmin />
     </Shell>
   );
 }

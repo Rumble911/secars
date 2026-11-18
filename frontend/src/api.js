@@ -81,20 +81,35 @@ export const api = {
   publishOffering: (offeringId) =>
     request(`/api/registrar/offerings/${offeringId}/publish`, { method: 'POST' }),
   requestChange: (enrollmentId, newGrade, reason) =>
-    request('/api/registrar/change-requests', {
+    request('/api/registrar/grade-changes', {
       method: 'POST',
       body: { enrollmentId, newGrade, reason },
     }),
-  pendingChanges: () => request('/api/registrar/change-requests/pending'),
+  pendingChanges: () => request('/api/registrar/grade-changes/pending'),
   decideChange: (requestId, approve, note) =>
-    request(`/api/registrar/change-requests/${requestId}/decision`, {
+    request(`/api/registrar/grade-changes/${requestId}/${approve ? 'approve' : 'reject'}`, {
       method: 'POST',
-      body: { approve, note },
+      body: { note },
     }),
+
+  // Registrar record management (FR05)
+  students: () => request('/api/registrar/students'),
+  addStudent: (body) => request('/api/registrar/students', { method: 'POST', body }),
+  updateStudent: (studentId, body) =>
+    request(`/api/registrar/students/${studentId}`, { method: 'PUT', body }),
+  deleteStudent: (studentId) =>
+    request(`/api/registrar/students/${studentId}`, { method: 'DELETE' }),
+  courses: () => request('/api/registrar/courses'),
+  addCourse: (body) => request('/api/registrar/courses', { method: 'POST', body }),
+  updateCourse: (courseId, body) =>
+    request(`/api/registrar/courses/${courseId}`, { method: 'PUT', body }),
+  lecturers: () => request('/api/registrar/lecturers'),
+  addOffering: (body) => request('/api/registrar/offerings', { method: 'POST', body }),
+  enrollStudent: (body) => request('/api/registrar/enrollments', { method: 'POST', body }),
 
   // Auditor (read only)
   auditGrades: () => request('/api/auditor/grade-audit'),
-  auditEvents: () => request('/api/auditor/security-events'),
+  auditEvents: () => request('/api/auditor/events'),
 };
 
 /** Formats a timestamp returned by the API. Returns '' for empty values. */
