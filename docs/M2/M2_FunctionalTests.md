@@ -5,13 +5,13 @@ Run against a local stack: Oracle FREEPDB1, Spring Boot on `localhost:8080`, Rea
 
 Demo accounts (passwords are set with `hashgen`, never stored in Git):
 
-| Username | Role | Password used in tests |
-|----------|------|------------------------|
-| student1 | STUDENT | StudentDemo2026 |
-| lecturer1 | LECTURER | LecturerDemo2026 |
-| registrar1 | REGISTRAR | RegistrarDemo2026 |
-| registrar2 | REGISTRAR (second approver) | RegistrarDemo2026 |
-| auditor1 | AUDITOR | AuditorDemo2026 |
+| Username | Role | Password variable (set in `.env`, see `.env.example`) |
+|----------|------|------------------------------------------------------|
+| student1 | STUDENT | DEMO_STUDENT_PW |
+| lecturer1 | LECTURER | DEMO_LECTURER_PW |
+| registrar1 | REGISTRAR | DEMO_REGISTRAR_PW |
+| registrar2 | REGISTRAR (second approver) | DEMO_REGISTRAR2_PW |
+| auditor1 | AUDITOR | DEMO_AUDITOR_PW |
 
 Test data: the seed (`db/03_seed.sql`) gives 20 OPEN, 10 SUBMITTED and 10 PUBLISHED sections for term 2026-1.
 Tests that change data assume a fresh seed, or use a section whose state the test itself sets.
@@ -80,4 +80,18 @@ Tests that change data assume a fresh seed, or use a section whose state the tes
 
 - Session idle timeout (15 minutes) is set in configuration; it is not automated.
 - VPD, Unified Auditing, encryption and masking belong to M3 and M4.
-- Admin screens for adding students, courses and sections (FR05 full scope) are not built yet.
+- Registrar record management (FR05) is built: students, courses, sections and enrolments (`ARS_ADMIN`, `/api/registrar/...`). Its tests are not yet in this plan; add them after the first run.
+
+## Naming differences from the suggested API table (spec section 7.1)
+
+Section 7.1 of the specification says the names are a suggested contract and "may differ between groups, provided all functions are covered and unauthorised direct access is prevented". The group keeps its own names below, which the tests use.
+
+| Function | Suggested name (spec 7.1) | Implemented name |
+|----------|---------------------------|------------------|
+| Current identity and role (FR01) | `GET /api/me` | `GET /api/auth/me` |
+| Student's own grades (FR02) | `GET /api/students/me/grades` | `GET /api/student/enrollments` (each row includes the grade) |
+| Lecturer enters a grade (FR03/FR04) | `POST /api/lecturer/offerings/{id}/grades` | `PUT /api/lecturer/enrollments/{id}/grade` (one student per call) |
+| Lecturer reads grades | not listed | `GET /api/lecturer/offerings/{id}/grades` |
+| Registrar requests a change (FR06) | `POST /api/registrar/grade-changes` | same |
+| Registrar approves or rejects | not listed | `POST /api/registrar/grade-changes/{id}/approve` and `/reject` |
+| Auditor events (FR07) | `GET /api/auditor/events` | same. Also `GET /api/auditor/grade-audit` for the grade-operation log |

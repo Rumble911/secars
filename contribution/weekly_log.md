@@ -11,5 +11,9 @@ Short written status per week: who did what, decisions, problems, next steps. Co
 - Built the database packages (login, student, lecturer, registrar, auditor), the Spring Boot API and the four role screens; merged to `main` at `4a97d17`, tag `M2` pushed.
 - Added the functional test plan (30 tests, `docs/M2/M2_FunctionalTests.md`) and the test runner `scripts/m2_api_checks.ps1` with DB checks in `scripts/m2_db_checks.sql`.
 - Fixed: `registrar2` was missing from the seed and the hash tool (M1 needs two registrars for the four-eyes rule).
-- Open before the M2 gate: test results not yet written into the test plan; FR05 admin screens (students, courses, sections, enrolments) not built; some endpoint names differ from the requirements document.
-- Next: M3 on branch `feature/db-security` (VPD, auditing, least privilege, SQL injection lab).
+- FR05 record management built on `feature/db-security` (`638b16f`): package `ARS_ADMIN` (`db/07_registrar_admin.sql`), registrar API for students, courses, sections and enrolments, and a records panel in the registrar screen. Not yet run against Oracle.
+- Endpoint names that differ from the suggested table in spec 7.1 are listed in `docs/M2/M2_FunctionalTests.md`. The spec allows this when every function is covered.
+- Removed demo passwords from the test plan. The plan now names the environment variables only.
+- Open before the M2 gate: run `db/07` and the API checks; write results into the test plan and regenerate its PDF.
+- Open for the team: tag `M2` points to the M1 documents commit (`e955f2c`), not to the M2 code commit (`4a97d17`). Decide whether to move it.
+- Next: merge decision for `feature/db-security`, then M3 (VPD, auditing, least privilege, SQL injection lab).
