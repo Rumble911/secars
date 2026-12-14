@@ -29,3 +29,6 @@ frontend/dist/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Frontend cache
+frontend/.vite/
