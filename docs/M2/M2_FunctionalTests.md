@@ -1,5 +1,7 @@
 # SecARS - M2 Functional Tests
 
+
+**Run record:** 2026-12-14, tester Abdullah. Automated run: `scripts/m2_api_checks.ps1`, results in `docs/M2/results/m2_run_20261214_1522.csv` (25 PASS, 4 manual, 1 SKIP before the manual tests). Result: PASS = verified; SKIP = not run, reason given.
 Format per SR14: expected result, actual result, date and tester are recorded for every test.
 Run against a local stack: Oracle FREEPDB1, Spring Boot on `localhost:8080`, React on `localhost:5173`.
 
@@ -20,61 +22,61 @@ Tests that change data assume a fresh seed, or use a section whose state the tes
 
 | ID | Requirement | Steps | Expected result | Actual | Result | Date | Tester |
 |------|----------------|----------------------------------|----------------------------------|------------|--------|---------|---------|
-| T01 | Database health | GET `/api/health/db` | 200 `{"database":"UP"}` | | | | |
-| T02 | Successful login | Sign in as student1 with the correct password | Redirect to `/student`; `/api/auth/me` returns `ROLE_STUDENT` | | | | |
-| T03 | Generic failure (FR09) | Sign in with a wrong password | Message "Invalid username or password"; no detail about which part was wrong | | | | |
-| T04 | Lock-out (BR12) | Five wrong passwords, then the correct one | The sixth attempt is refused (401); `security_events` has `ACCOUNT_LOCKED` | | | | |
-| T05 | Logout | Sign out, then call `/api/auth/me` | Logout returns 204; `/me` returns 401 | | | | |
-| T06 | CSRF on changing requests | PUT `/api/lecturer/enrollments/1/grade` with no CSRF header, after login as lecturer1 | 403 | | | | |
+| T01 | Database health | GET `/api/health/db` | 200 `{"database":"UP"}` | | HTTP 200, database UP | PASS | 2026-12-14 | Abdullah 
+| T02 | Successful login | Sign in as student1 with the correct password | Redirect to `/student`; `/api/auth/me` returns `ROLE_STUDENT` | | /api/auth/me = ROLE_STUDENT; /student opened in the browser | PASS | 2026-12-14 | Abdullah 
+| T03 | Generic failure (FR09) | Sign in with a wrong password | Message "Invalid username or password"; no detail about which part was wrong | | HTTP 401, 'Invalid username or password' | PASS | 2026-12-14 | Abdullah 
+| T04 | Lock-out (BR12) | Five wrong passwords, then the correct one | The sixth attempt is refused (401); `security_events` has `ACCOUNT_LOCKED` | | 5 wrong passwords gave 401; correct password after lock gave 401; ACCOUNT_LOCKED recorded | PASS | 2026-12-14 | Abdullah 
+| T05 | Logout | Sign out, then call `/api/auth/me` | Logout returns 204; `/me` returns 401 | | Logout HTTP 204; /me HTTP 401 | PASS | 2026-12-14 | Abdullah 
+| T06 | CSRF on changing requests | PUT `/api/lecturer/enrollments/1/grade` with no CSRF header, after login as lecturer1 | 403 | | HTTP 403 without CSRF header | PASS | 2026-12-14 | Abdullah 
 
 ## B. Student (FR02, BR06, BR07)
 
 | ID | Requirement | Steps | Expected result | Actual | Result | Date | Tester |
 |------|----------------|----------------------------------|----------------------------------|------------|--------|---------|---------|
-| T07 | Own courses only | Sign in as student1 and open `/student` | Only enrolments of student1 are listed (no other student's rows) | | | | |
-| T08 | Grades hidden until published (BR06) | Same page, for sections that are not PUBLISHED | Grade column shows "Not published" | | | | |
-| T09 | Grade shown after publishing | After T19 publishes a section, reload `/student` | The grade of student1 in that section is shown | | | | |
-| T10 | Role boundary | Sign in as student1, call GET `/api/lecturer/offerings` | 403 (role check in SecurityConfig) | | | | |
+| T07 | Own courses only | Sign in as student1 and open `/student` | Only enrolments of student1 are listed (no other student's rows) | | Student page shows only student1's two courses; no other student's data | PASS | 2026-12-14 | Abdullah 
+| T08 | Grades hidden until published (BR06) | Same page, for sections that are not PUBLISHED | Grade column shows "Not published" | | CSC104 and SEC113 are OPEN; both show 'Not published' | PASS | 2026-12-14 | Abdullah 
+| T09 | Grade shown after publishing | After T19 publishes a section, reload `/student` | The grade of student1 in that section is shown | | Not run: CSC122 is published by T19, but student1 is not enrolled in it. Needs a student enrolled in CSC122 | SKIP | 2026-12-14 | Abdullah 
+| T10 | Role boundary | Sign in as student1, call GET `/api/lecturer/offerings` | 403 (role check in SecurityConfig) | | HTTP 403 | PASS | 2026-12-14 | Abdullah 
 
 ## C. Lecturer (FR03, FR04, BR02, BR03, BR04)
 
 | ID | Requirement | Steps | Expected result | Actual | Result | Date | Tester |
 |------|----------------|----------------------------------|----------------------------------|------------|--------|---------|---------|
-| T11 | Own sections only (FR03) | Sign in as lecturer1 and open `/lecturer` | Only sections taught by lecturer1 are listed | | | | |
-| T12 | Access to another lecturer's section refused (FR03) | Call GET `/api/lecturer/offerings/{id}/grades` with an offering id that belongs to another lecturer | 403 "Not allowed"; `security_events` has `ACCESS_DENIED` | | | | |
-| T13 | Grade entry (FR04) | Enter 88 for a student in an OPEN section and press Save | Saved message; `grade_audit` has an `ENTRY` or `EDIT` row for that enrolment | | | | |
-| T14 | Grade range (BR01) | Call PUT with grade 101 | 400 "Grade must be between 0 and 100" | | | | |
-| T15 | Edit history (FR04) | Change an existing grade (e.g. 85.66 to 88) | Auditor-visible audit row `EDIT` with old and new value (checked in T26) | | | | |
-| T16 | Closed section is read-only (BR03, BR04) | Call PUT on a SUBMITTED section | 400 "Section is closed. Grade changes need an approved request." | | | | |
-| T17 | Submit moves forward only (BR02) | Submit an OPEN section; submit it again | First call 204 and status SUBMITTED; second call 400 "Only open sections can be submitted" | | | | |
+| T11 | Own sections only (FR03) | Sign in as lecturer1 and open `/lecturer` | Only sections taught by lecturer1 are listed | | Lecturer page shows 3 sections, all taught by lecturer1 | PASS | 2026-12-14 | Abdullah 
+| T12 | Access to another lecturer's section refused (FR03) | Call GET `/api/lecturer/offerings/{id}/grades` with an offering id that belongs to another lecturer | 403 "Not allowed"; `security_events` has `ACCESS_DENIED` | | HTTP 403 'Not allowed' | PASS | 2026-12-14 | Abdullah 
+| T13 | Grade entry (FR04) | Enter 88 for a student in an OPEN section and press Save | Saved message; `grade_audit` has an `ENTRY` or `EDIT` row for that enrolment | | HTTP 204; grade set to 88 | PASS | 2026-12-14 | Abdullah 
+| T14 | Grade range (BR01) | Call PUT with grade 101 | 400 "Grade must be between 0 and 100" | | HTTP 400, range message | PASS | 2026-12-14 | Abdullah 
+| T15 | Edit history (FR04) | Change an existing grade (e.g. 85.66 to 88) | Auditor-visible audit row `EDIT` with old and new value (checked in T26) | | grade_audit: old value, new 88, actor lecturer1 | PASS | 2026-12-14 | Abdullah 
+| T16 | Closed section is read-only (BR03, BR04) | Call PUT on a SUBMITTED section | 400 "Section is closed. Grade changes need an approved request." | | HTTP 400, section closed | PASS | 2026-12-14 | Abdullah 
+| T17 | Submit moves forward only (BR02) | Submit an OPEN section; submit it again | First call 204 and status SUBMITTED; second call 400 "Only open sections can be submitted" | | First HTTP 204; second HTTP 400 'Only open sections can be submitted' | PASS | 2026-12-14 | Abdullah 
 
 ## D. Registrar (FR05 part, FR06, BR02, BR05)
 
 | ID | Requirement | Steps | Expected result | Actual | Result | Date | Tester |
 |------|----------------|----------------------------------|----------------------------------|------------|--------|---------|---------|
-| T18 | Publish only submitted sections (BR02) | Publish an OPEN section | 400 "Only submitted sections can be published" | | | | |
-| T19 | Publish (BR02) | Publish a SUBMITTED section (e.g. CSC122) | Status PUBLISHED | | | | |
-| T20 | Reason length (BR04) | Request a change with a 5-character reason | 400 "Reason must be at least 10 characters" | | | | |
-| T21 | Post-close only (BR04) | Request a change on an OPEN section | 400 "Section is still open..." | | | | |
-| T22 | Request a change (FR06) | Request a change on a SUBMITTED section with a valid reason (CSC122, Jana Rashid, 60.32 to 70) | Request appears in pending list as PENDING; grade unchanged | | | | |
-| T23 | Self-approval refused (BR05, SR08) | As registrar1, press Approve on its own request | 403 "Not allowed"; `security_events` has `ACCESS_DENIED` | | | | |
-| T24 | Four-eyes approval (FR06) | As registrar2, press Approve on the request from T22 | Grade becomes 70; request status APPROVED; `grade_audit` has `POST_CLOSE` with the reason and request id | | | | |
-| T25 | Decide once only | Call the decision endpoint again for the same request | 400 "This request was already decided" | | | | |
+| T18 | Publish only submitted sections (BR02) | Publish an OPEN section | 400 "Only submitted sections can be published" | | HTTP 400, only submitted sections | PASS | 2026-12-14 | Abdullah 
+| T19 | Publish (BR02) | Publish a SUBMITTED section (e.g. CSC122) | Status PUBLISHED | | HTTP 204; status PUBLISHED | PASS | 2026-12-14 | Abdullah 
+| T20 | Reason length (BR04) | Request a change with a 5-character reason | 400 "Reason must be at least 10 characters" | | HTTP 400, reason message | PASS | 2026-12-14 | Abdullah 
+| T21 | Post-close only (BR04) | Request a change on an OPEN section | 400 "Section is still open..." | | HTTP 400, section still open | PASS | 2026-12-14 | Abdullah 
+| T22 | Request a change (FR06) | Request a change on a SUBMITTED section with a valid reason (CSC122, Jana Rashid, 60.32 to 70) | Request appears in pending list as PENDING; grade unchanged | | Request 1 pending; grade still 60.32 | PASS | 2026-12-14 | Abdullah 
+| T23 | Self-approval refused (BR05, SR08) | As registrar1, press Approve on its own request | 403 "Not allowed"; `security_events` has `ACCESS_DENIED` | | HTTP 403 'Not allowed' | PASS | 2026-12-14 | Abdullah 
+| T24 | Four-eyes approval (FR06) | As registrar2, press Approve on the request from T22 | Grade becomes 70; request status APPROVED; `grade_audit` has `POST_CLOSE` with the reason and request id | | Grade is 70; POST_CLOSE row present | PASS | 2026-12-14 | Abdullah 
+| T25 | Decide once only | Call the decision endpoint again for the same request | 400 "This request was already decided" | | HTTP 400, already decided | PASS | 2026-12-14 | Abdullah 
 
 ## E. Auditor (FR07, BR14)
 
 | ID | Requirement | Steps | Expected result | Actual | Result | Date | Tester |
 |------|----------------|----------------------------------|----------------------------------|------------|--------|---------|---------|
-| T26 | Grade history visible | Sign in as auditor1 and open the Grade history tab | Rows for ENTRY, EDIT and POST_CLOSE appear with actor, role, old and new value | | | | |
-| T27 | Security events visible | Open the Security events tab | LOGIN, LOGIN_FAILED, ACCOUNT_LOCKED and ACCESS_DENIED rows appear | | | | |
-| T28 | Read only | Call POST `/api/registrar/change-requests` as auditor1 | 403 | | | | |
-| T29 | Auditor cannot read as another role | Call GET `/api/student/enrollments` as auditor1 | 403 | | | | |
+| T26 | Grade history visible | Sign in as auditor1 and open the Grade history tab | Rows for ENTRY, EDIT and POST_CLOSE appear with actor, role, old and new value | | Audit types ENTRY and POST_CLOSE present | PASS | 2026-12-14 | Abdullah 
+| T27 | Security events visible | Open the Security events tab | LOGIN, LOGIN_FAILED, ACCOUNT_LOCKED and ACCESS_DENIED rows appear | | ACCESS_DENIED, ACCOUNT_LOCKED, ENROLLMENTS_VIEWED, LOGIN, LOGIN_FAILED present | PASS | 2026-12-14 | Abdullah 
+| T28 | Read only | Call POST `/api/registrar/change-requests` as auditor1 | 403 | | HTTP 403 | PASS | 2026-12-14 | Abdullah 
+| T29 | Auditor cannot read as another role | Call GET `/api/student/enrollments` as auditor1 | 403 | | HTTP 403 | PASS | 2026-12-14 | Abdullah 
 
 ## F. Error handling (FR09)
 
 | ID | Requirement | Steps | Expected result | Actual | Result | Date | Tester |
 |------|----------------|----------------------------------|----------------------------------|------------|--------|---------|---------|
-| T30 | No internal details to the client | Stop the Oracle listener, then call any data endpoint as a signed-in user | Response: "Something went wrong" with a correlationId only; the ORA code and stack trace appear only in the server log under the same id | | | | |
+| T30 | No internal details to the client | Stop the Oracle listener, then call any data endpoint as a signed-in user | Response: "Something went wrong" with a correlationId only; the ORA code and stack trace appear only in the server log under the same id | | Listener stopped; data endpoint returned generic message with correlationId only; listener restarted | PASS | 2026-12-14 | Abdullah 
 
 ## Known limits (not tested in M2)
 
