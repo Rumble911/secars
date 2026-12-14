@@ -64,6 +64,7 @@ JDK 21, Maven, Node.js LTS, Git, Oracle AI Database Free 26ai (preferably the of
 
 | Order | File | Run as | Purpose |
 |-------|------|--------|---------|
+| 0 | `db/00_lab_reset.sql` | SYS (container FREEPDB1) | Lab only: drops `ARS_OWNER` and `APP_USER` to rebuild from scratch. Asks for the confirmation text |
 | 1 | `db/01_admin_setup.sql` | SYS (container FREEPDB1) | Creates `ARS_OWNER` and `APP_USER` |
 | 2 | `db/02_schema.sql` | ARS_OWNER | Nine tables |
 | 3 | `db/03_seed.sql` | ARS_OWNER | Sample data (fictional) |
