@@ -1,7 +1,7 @@
 # SecARS - M2 Functional Tests
 
 
-**Run record:** 2026-12-14, tester Abdullah. Automated run: `scripts/m2_api_checks.ps1`, results in `docs/M2/results/m2_run_20261214_1522.csv` (25 PASS, 4 manual, 1 SKIP before the manual tests). Result: PASS = verified; SKIP = not run, reason given.
+**Run record:** 2026-12-14, tester Abdullah. Automated run: `scripts/m2_api_checks.ps1`, results in `docs/M2/results/m2_run_20261214_1522.csv` (25 PASS, 4 manual, 1 SKIP before the manual tests). Result: PASS = verified. Final: 30 of 30 PASS.
 Format per SR14: expected result, actual result, date and tester are recorded for every test.
 Run against a local stack: Oracle FREEPDB1, Spring Boot on `localhost:8080`, React on `localhost:5173`.
 
@@ -35,7 +35,7 @@ Tests that change data assume a fresh seed, or use a section whose state the tes
 |------|----------------|----------------------------------|----------------------------------|------------|--------|---------|---------|
 | T07 | Own courses only | Sign in as student1 and open `/student` | Only enrolments of student1 are listed (no other student's rows) | | Student page shows only student1's two courses; no other student's data | PASS | 2026-12-14 | Abdullah 
 | T08 | Grades hidden until published (BR06) | Same page, for sections that are not PUBLISHED | Grade column shows "Not published" | | CSC104 and SEC113 are OPEN; both show 'Not published' | PASS | 2026-12-14 | Abdullah 
-| T09 | Grade shown after publishing | After T19 publishes a section, reload `/student` | The grade of student1 in that section is shown | | Not run: CSC122 is published by T19, but student1 is not enrolled in it. Needs a student enrolled in CSC122 | SKIP | 2026-12-14 | Abdullah 
+| T09 | Grade shown after publishing | After T19 publishes a section, reload `/student` | The grade of student1 in that section is shown | | Grade 75 shown to student1 for a new CSC122 section 2 (OPEN, enrolled by registrar1, graded and submitted by lecturer1, published by registrar1). Not published only before publish. | PASS | 2026-12-14 | Abdullah 
 | T10 | Role boundary | Sign in as student1, call GET `/api/lecturer/offerings` | 403 (role check in SecurityConfig) | | HTTP 403 | PASS | 2026-12-14 | Abdullah 
 
 ## C. Lecturer (FR03, FR04, BR02, BR03, BR04)
