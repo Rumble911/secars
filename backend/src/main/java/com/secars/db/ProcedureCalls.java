@@ -1,6 +1,7 @@
 package com.secars.db;
 
 import java.sql.CallableStatement;
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -19,6 +20,9 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.CallableStatementCallback;
 import org.springframework.jdbc.core.CallableStatementCreator;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 /**
@@ -45,6 +49,7 @@ public class ProcedureCalls {
         String sql = callText(procedure, args.length);
         CallableStatementCreator creator = con -> con.prepareCall(sql);
         CallableStatementCallback<Void> callback = cs -> {
+            applyIdentity(cs.getConnection());
             bind(cs, args);
             cs.execute();
             return null;
@@ -62,6 +67,7 @@ public class ProcedureCalls {
         String sql = callText(procedure, cursorIndex);
         CallableStatementCreator creator = con -> con.prepareCall(sql);
         CallableStatementCallback<List<Map<String, Object>>> callback = cs -> {
+            applyIdentity(cs.getConnection());
             bind(cs, args);
             cs.registerOutParameter(cursorIndex, Types.REF_CURSOR);
             cs.execute();
@@ -73,6 +79,28 @@ public class ProcedureCalls {
             return jdbc.execute(creator, callback);
         } catch (DataAccessException e) {
             throw translate(e);
+        }
+    }
+
+    /**
+     * VPD identity (SR04). Runs on the SAME pooled connection as the call that follows, because
+     * the Oracle session context lives on one connection. Logged-in user: set the identity from
+     * app_users. No user (login, logout): clear it. Every call sets or clears, so no identity
+     * carries over to the next request that reuses the connection.
+     */
+    private static void applyIdentity(Connection con) throws SQLException {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean loggedIn = auth != null && auth.isAuthenticated()
+                && !(auth instanceof AnonymousAuthenticationToken);
+        if (loggedIn) {
+            try (CallableStatement cs = con.prepareCall("{call ARS_OWNER.ARS_CTX_PKG.SET_IDENTITY(?)}")) {
+                cs.setString(1, auth.getName());
+                cs.execute();
+            }
+        } else {
+            try (CallableStatement cs = con.prepareCall("{call ARS_OWNER.ARS_CTX_PKG.CLEAR_IDENTITY}")) {
+                cs.execute();
+            }
         }
     }
 
