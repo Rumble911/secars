@@ -18,8 +18,8 @@ proved by repeatable tests.
 |-----------|-----|--------|-----|
 | M1 - Analysis & Design | 06/11/2026 | Delivered (see `docs/M1/`) | `M1` |
 | M2 - System Development | 20/11/2026 | Built, under test (see `docs/M2/`) | `M2` |
-| M3 - Security Implementation | 11/12/2026 | Planned | `M3` |
-| M4 - Final Assessment & Delivery | 25/12/2026 | Planned | `FINAL` |
+| M3 - Security Implementation | 11/12/2026 | Scripts drafted on `feature/m3-security`, NOT TESTING | - |
+| M4 - Final Assessment & Delivery | 25/12/2026 | Drafts only (recovery scripts, outline), NOT TESTING, report not written | - |
 
 ## M1 deliverables (`docs/M1/`)
 
