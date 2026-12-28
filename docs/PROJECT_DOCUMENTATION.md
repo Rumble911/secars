@@ -342,7 +342,7 @@ Report any `ORA-` error with its full text. Do not change a status without evide
 
 ## 13. Known limits and open items
 
-0. Team-reported results for M3 and M4 (28/12/2026) are not yet backed by evidence in the repository. Evidence to add: real SQL*Plus or SQLcl output, `mvn` build output, test-log rows with dates and tester names, and screenshots. Until then, the only verified working version is M2.
+0. Team-reported results for M3 and M4 (28/12/2026) are not yet backed by evidence in the repository. Evidence status: the team says video recordings of the tests will be provided for review soon. No videos have been received yet, so no test is marked PASS. Evidence to add: real SQL*Plus or SQLcl output, `mvn` build output, test-log rows with dates and tester names, and screenshots. Until then, the only verified working version is M2.
 
 1. M3 scripts are not run on Oracle. `ProcedureCalls.java` is not compiled.
 2. TDE or TCPS is not chosen or configured.
