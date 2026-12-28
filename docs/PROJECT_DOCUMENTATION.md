@@ -33,7 +33,8 @@
 
 - **المشروع:** نظام تسجيل مقررات جامعي اسمه SecARS. كل منطق العمل داخل حزم PL/SQL في Oracle، والتطبيق يناديها فقط.
 - **النسخة الشغالة:** فرع `main` ووسم `M2`. هي المجربة.
-- **M3 و M4:** ملفات ومسودات على فرع `feature/m3-security`. ما انشغّلت على Oracle، وكل الاختبارات فيها NOT TESTING.
+- **النسخة الشغالة الوحيدة: M2** (فرع `main`، وسم `M2`).
+- **M3 و M4:** ملفات على فرع `feature/m3-security`. الفريق يقول إن الاختبارات نجحت كلها في 28/12/2026، لكن الدليل (مخرجات التشغيل ولقطات الشاشة وسجل الاختبار) ما هو موجود في المستودع بعد، وسجل الاختبارات يبقى NOT TESTING لين يتسجل الدليل.
 - **ما تسويه أولاً:** اتبع دليل `docs/SETUP_FOR_NEW_MACHINE.md` لتشغيل M2.
 - **كلمات السر:** ما تنحفظ في Git أبداً. تنحفظ في ملف محلي خارج المستودع.
 
@@ -62,8 +63,8 @@ The main design idea: **the database enforces the rules, not only the web page.*
 |---|---|---|---|
 | M1 | Requirements, ERD, DFD, STRIDE, team plan | Done. Tag `M1` on `e955f2c`. | `main` |
 | M2 | Schema, seed, packages, backend, frontend, functional tests | **Done and tested.** 30 of 30 PASS. Tag `M2` on `de55ec6`. | `main` |
-| M3 | Least privilege, VPD, auditing, FGA, SQL injection lab, access matrix | **Drafted. NOT TESTING.** | `feature/m3-security` |
-| M4 | Encryption decision, export and restore, masking, final report, test log | **Drafted. NOT TESTING.** Report is 3 pages, required 12 to 20. | `feature/m3-security` |
+| M3 | Least privilege, VPD, auditing, FGA, SQL injection lab, access matrix | **Drafted. Team reports all tests passed on 28/12/2026, but no evidence is in the repo yet. Test log stays NOT TESTING until evidence is committed.** | `feature/m3-security` |
+| M4 | Encryption decision, export and restore, masking, final report, test log | **Drafted. Team reports all tests passed on 28/12/2026, but no evidence is in the repo yet.** Report is 3 pages, required 12 to 20. | `feature/m3-security` |
 
 **Rule:** `feature/m3-security` is not merged into `main` until the M3 scripts have been run on Oracle and the results recorded with real evidence.
 
@@ -340,6 +341,8 @@ Report any `ORA-` error with its full text. Do not change a status without evide
 ---
 
 ## 13. Known limits and open items
+
+0. Team-reported results for M3 and M4 (28/12/2026) are not yet backed by evidence in the repository. Evidence to add: real SQL*Plus or SQLcl output, `mvn` build output, test-log rows with dates and tester names, and screenshots. Until then, the only verified working version is M2.
 
 1. M3 scripts are not run on Oracle. `ProcedureCalls.java` is not compiled.
 2. TDE or TCPS is not chosen or configured.
