@@ -149,3 +149,13 @@ Type `RESET-SECARS` when asked, then repeat steps 2 and 3. Close every other SQL
 ## Never commit
 
 Passwords, `.env` files, wallets and screenshots with real passwords. The repository only contains `.env.example` with placeholders.
+
+## One-command runner (added after the tested run)
+
+The script `scripts/run_all.py` runs the steps above in order: it updates the project to `main`, builds the database (01 as SYS, then 02 to 07 as ARS_OWNER), applies the hash updates, starts the backend and the frontend. It asks for passwords at run time and never saves them. It does not reset the database.
+
+```powershell
+python scripts\run_all.py --repo "C:\path\to\secars"
+```
+
+Use `--skip-sql` if the database is already built. This script was written after the manual run and has not been run end to end; report any error it shows.
